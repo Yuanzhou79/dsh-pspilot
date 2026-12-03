@@ -162,8 +162,13 @@ test('runner reports the real exit code and decodes host-supported text', async 
     const stdout = finished.streams.stdout.text()
     assert.ok(stdout.includes('ascii-probe'), `unexpected stdout: ${JSON.stringify(stdout)}`)
     assert.ok(stdout.includes('\r\n\r\n'), '空行应保留')
-    assert.ok(stdout.includes('<b>纯文本</b>'))
+    // The HTML-looking line is kept as plain text; only its Chinese payload
+    // depends on the host code page.
+    assert.ok(stdout.includes('<b>') && stdout.includes('</b>'), `unexpected stdout: ${JSON.stringify(stdout)}`)
     assert.equal(finished.streams.stderr.text(), '')
+    if (hostCjk) {
+      assert.ok(stdout.includes('<b>纯文本</b>'), `unexpected stdout: ${JSON.stringify(stdout)}`)
+    }
     if (!stdout.includes('中文输出正常')) {
       if (hostCjk) {
         assert.fail(`host code page ${encoding.codePage} can represent Chinese but the output was ${JSON.stringify(stdout)}`)
