@@ -115,6 +115,7 @@ Read [`SECURITY.md`](SECURITY.md) before deploying it on a shared machine.
 - DeepSeek Harness `^0.2.3-alpha.2`.
 - Node.js `>=20`.
 - No runtime dependencies, no build step.
+- Non-ASCII output depends on the host console code page: if the code page cannot represent the text (for example CP437 or CP1252), PowerShell replaces the characters before the plugin sees them. See [the encoding note](docs/USAGE.md#limits).
 
 ## Development
 

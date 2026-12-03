@@ -66,7 +66,7 @@ This document is the long form of what the panel does and where its boundaries a
 ## Limits
 
 - **Active attach only**: only runs attached here or through `pspilot_run` are observed. Commands the Agent runs directly in the native terminal are not observed; the plugin does not hook terminals, change profiles, or add a tool call per terminal command.
-- **Encoding**: a one-time hidden `pwsh` probe detects the child's redirected output encoding, and output is decoded with that label. If a script changes `[Console]::OutputEncoding` mid-run, later output may decode incorrectly (no per-task override yet).
+- **Encoding**: a one-time hidden `pwsh` probe detects the child's redirected output encoding, and output is decoded with that label. If a script changes `[Console]::OutputEncoding` mid-run, later output may decode incorrectly (no per-task override yet). On a host whose code page cannot represent the script's characters (for example CP437 or CP1252 on an English Windows install), PowerShell replaces them with `?` **before** the plugin receives any bytes; have the script set `[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)` before writing non-ASCII text, or run on a host whose code page supports the text.
 - **Exit code fidelity**: the child process exit code is authoritative; `$LASTEXITCODE` is not used to infer it.
 - **Bounded output**: 128 KiB per stream by default, dropping the oldest content and reporting dropped chunks and bytes. The page keeps roughly the last 200 KB and 400 arrival records per stream.
 - **Lifecycle**: a viewer disconnect only removes a subscriber and never signals the child; unloading the plugin does not explicitly terminate an attached process (capture stops).

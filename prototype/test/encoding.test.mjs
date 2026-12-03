@@ -54,13 +54,21 @@ test('keepTailBytes keeps a valid tail and never splits a surrogate pair', () =>
   assert.equal(keepTailBytes('', 10), '')
 })
 
-test('detectChildEncoding: reports the redirected child encoding used by pwsh', async () => {
+test('detectChildEncoding: reports a decodable label for the redirected child encoding', async () => {
   const info = await detectChildEncoding()
   assert.equal(info.source, 'detected')
   assert.ok(info.webName && info.webName.length > 0)
   assert.ok(info.psVersion.startsWith('7'), `unexpected PS version: ${info.psVersion}`)
   // The label must be a TextDecoder-supported encoding so the viewer can decode.
   assert.doesNotThrow(() => new TextDecoder(info.label))
-  assert.equal(new TextDecoder(info.webName).encoding, info.label)
+  if (info.warning) {
+    // A host whose console encoding TextDecoder does not implement (for example
+    // ibm437 on an en-US runner) must take the documented fallback path instead
+    // of throwing.
+    assert.ok(info.warning.length > 0)
+    assert.notEqual(info.webName, info.label)
+  } else {
+    assert.equal(new TextDecoder(info.webName).encoding, info.label)
+  }
   assert.ok(info.detectMs > 0)
 })

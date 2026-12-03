@@ -115,6 +115,7 @@ Agent 工具 ── Host /pspilot ─────┼─ engine/activity.js   订
 - DeepSeek Harness `^0.2.3-alpha.2`。
 - Node.js `>=20`。
 - 无运行时依赖，无构建步骤。
+- 非 ASCII 输出取决于宿主控制台代码页：代码页无法表示该文本时（例如 CP437/CP1252），PowerShell 会在插件拿到字节之前就把字符替换成 `?`。见[编码说明](docs/USAGE.md#limits)。
 
 ## 开发
 
