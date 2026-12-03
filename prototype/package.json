@@ -1,0 +1,17 @@
+{
+  "name": "pspilot-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PSPilot PowerShell real-time run viewer (active attach mode, local-only, zero runtime dependencies)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/cli.mjs run",
+    "demo": "node src/cli.mjs run scripts/demo-realtime.ps1 --label 真实时性演示 --open --keep-alive 120000",
+    "demo:long": "node src/cli.mjs run scripts/demo-long.ps1 --label 长输出演示 --max-bytes 4096 --open --keep-alive 120000",
+    "test": "node --test",
+    "acceptance": "node scripts/run-acceptance.mjs"
+  }
+}

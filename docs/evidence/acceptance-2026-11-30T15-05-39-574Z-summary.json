@@ -1,0 +1,142 @@
+{
+  "stamp": "2026-11-30T15-05-39-574Z",
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "node": "v24.14.0",
+    "encoding": {
+      "label": "gbk",
+      "webName": "gb2312",
+      "codePage": 936,
+      "culture": "zh-CN",
+      "psVersion": "7.7.0",
+      "source": "detected",
+      "warning": null,
+      "detectMs": 1044
+    },
+    "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+  },
+  "durationMs": 50808,
+  "passed": 9,
+  "failed": 0,
+  "results": [
+    {
+      "name": "验收1-真实时性",
+      "status": "pass",
+      "observations": {
+        "firstChunkWhileRunning": true,
+        "firstChunkStatus": "running",
+        "firstSegmentToExitMs": 2123,
+        "exitCode": 0,
+        "verificationMethod": "服务器收到第一段 chunk 时立即记录 store 中任务状态，并与 exit 事件时间比较；不是凭最终画面判断。"
+      },
+      "durationMs": 3047
+    },
+    {
+      "name": "验收1-实时画面（浏览器）",
+      "status": "pass",
+      "observations": {
+        "liveBadge": [
+          "运行中"
+        ],
+        "liveConnection": "已连接 · 实时",
+        "injectedElements": 0,
+        "screenshots": [
+          "D:\\Deepseek WorkSpace\\deepseek1\\evidence\\screenshots\\2026-11-30T15-05-39-574Z\\realtime-running.png",
+          "D:\\Deepseek WorkSpace\\deepseek1\\evidence\\screenshots\\2026-11-30T15-05-39-574Z\\realtime-exited.png"
+        ],
+        "exitCode": 0
+      },
+      "durationMs": 13282
+    },
+    {
+      "name": "验收2-编码与转义（浏览器）",
+      "status": "pass",
+      "observations": {
+        "visibleText": "中文：实时输出正常\r\n\r\n<b>这不是 HTML，是纯文本</b>\r\n单引号 'x' 双引号 \"y\" 方括号 [abc] 反斜杠 C:\\temp\\new\r\n特殊符号 < > & | ; % # @ !\r\n<script>alert('x')</script>\r\n\n",
+        "injectedElements": 0,
+        "screenshot": "D:\\Deepseek WorkSpace\\deepseek1\\evidence\\screenshots\\2026-11-30T15-05-39-574Z\\encoding.png"
+      },
+      "durationMs": 3015
+    },
+    {
+      "name": "验收2b-stdout-stderr 分离（浏览器）",
+      "status": "pass",
+      "observations": {
+        "panels": 2,
+        "stdout": "stdout：第 1 行\r\nstdout：第 2 行\r\nstdout：第 3 行\r\n",
+        "stderr": "stderr：只应出现在 stderr 面板\r\nstderr：第 2 行\r\n",
+        "screenshot": "D:\\Deepseek WorkSpace\\deepseek1\\evidence\\screenshots\\2026-11-30T15-05-39-574Z\\stdout-stderr.png"
+      },
+      "durationMs": 3450
+    },
+    {
+      "name": "验收3-退出码 23（浏览器）",
+      "status": "pass",
+      "observations": {
+        "exitCode": 23,
+        "badge": [
+          "已结束 · 退出码 23"
+        ],
+        "screenshot": "D:\\Deepseek WorkSpace\\deepseek1\\evidence\\screenshots\\2026-11-30T15-05-39-574Z\\exit23.png"
+      },
+      "durationMs": 3177
+    },
+    {
+      "name": "验收3b-断开安全",
+      "status": "pass",
+      "observations": {
+        "disconnectedAfterMs": 600,
+        "stillRunningAfterDisconnect": true,
+        "pidAliveAfterDisconnect": true,
+        "exitCode": 0,
+        "lifetimeMs": 4109,
+        "finalMarkerPresent": true,
+        "verificationMethod": "关闭 SSE 连接后检查子进程 PID 存活与任务自然结束，而不是凭界面判断。"
+      },
+      "durationMs": 4117
+    },
+    {
+      "name": "验收3c-断开观看界面（浏览器）",
+      "status": "pass",
+      "observations": {
+        "connectionAfterDisconnect": "已手动断开 · 任务仍在运行",
+        "badgesAfterDisconnect": [
+          "连接已断开 · 任务状态未知"
+        ],
+        "taskExitCode": 0,
+        "secondSegmentPresent": true,
+        "screenshot": "D:\\Deepseek WorkSpace\\deepseek1\\evidence\\screenshots\\2026-11-30T15-05-39-574Z\\viewer-disconnected.png"
+      },
+      "durationMs": 11114
+    },
+    {
+      "name": "验收4-并发隔离",
+      "status": "pass",
+      "observations": {
+        "aExitCode": 3,
+        "bExitCode": 0,
+        "cardCount": 2,
+        "screenshot": "D:\\Deepseek WorkSpace\\deepseek1\\evidence\\screenshots\\2026-11-30T15-05-39-574Z\\concurrent.png"
+      },
+      "durationMs": 4906
+    },
+    {
+      "name": "验收5-长输出保护（浏览器）",
+      "status": "pass",
+      "observations": {
+        "retainedBytes": 3862,
+        "droppedBytes": 199051,
+        "droppedChunks": 289,
+        "bannerVisible": true,
+        "bannerText": "早期输出已截断 · stdout：有界缓存上限 4.0 KiB，已丢弃 289 段 / 194.4 KiB。更早的内容已无法恢复。",
+        "screenshot": "D:\\Deepseek WorkSpace\\deepseek1\\evidence\\screenshots\\2026-11-30T15-05-39-574Z\\long-output.png"
+      },
+      "durationMs": 3638
+    }
+  ],
+  "evidence": {
+    "jsonl": "D:\\Deepseek WorkSpace\\deepseek1\\evidence\\acceptance-2026-11-30T15-05-39-574Z.jsonl",
+    "screenshots": "D:\\Deepseek WorkSpace\\deepseek1\\evidence\\screenshots\\2026-11-30T15-05-39-574Z"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "name": "dsh-pspilot",
+  "version": "0.3.0",
+  "description": "Live PowerShell runs, streaming stdout/stderr and a persistent PowerShell 5.1 terminal inside DeepSeek Harness.",
+  "type": "module",
+  "license": "MIT",
+  "author": "YuanZhou1-user",
+  "homepage": "https://github.com/YuanZhou1-user/dsh-pspilot#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YuanZhou1-user/dsh-pspilot.git"
+  },
+  "bugs": "https://github.com/YuanZhou1-user/dsh-pspilot/issues",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "powershell",
+    "pwsh",
+    "pty",
+    "terminal",
+    "windows"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "engine/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs/DETAIL.md",
+    "docs/preview.svg",
+    "docs/USAGE.md",
+    "docs/ARCHITECTURE.md",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": "^0.2.3-alpha.2"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check engine/runs.js && node --check engine/activity.js && node --check engine/pty.js && node --check engine/encoding.js",
+    "verify": "node scripts/verify-manifest.mjs",
+    "test": "node --test test/engine.test.js",
+    "test:prototype": "npm --prefix prototype test",
+    "pack:check": "npm pack --dry-run"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

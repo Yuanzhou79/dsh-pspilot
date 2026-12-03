@@ -1,0 +1,93 @@
+name: Bug report
+description: Something in the panel, the tools or the PTY terminal is wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please redact paths, usernames, tokens and anything else private from logs before pasting.
+  - type: input
+    id: plugin-version
+    attributes:
+      label: dsh-pspilot version
+      placeholder: 0.3.0
+    validations:
+      required: true
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DeepSeek Harness version
+      description: As reported by the Host, for example 0.2.3-alpha.2.
+      placeholder: 0.2.3-alpha.2
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 build 26200
+    validations:
+      required: true
+  - type: textarea
+    id: powershell
+    attributes:
+      label: PowerShell versions
+      description: Output of `$PSVersionTable.PSVersion` for `pwsh` and, if the PTY is involved, `powershell.exe`.
+      render: text
+    validations:
+      required: false
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install method
+      options:
+        - npm (dsh-pspilot)
+        - GitHub (github:owner/repo#tag)
+        - Local directory link
+        - Release .tgz
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - Runs tab
+        - Agent activity tab
+        - PTY terminal tab
+        - Agent tools (pspilot_run / pspilot_read / pspilot_pty_*)
+        - Installation or plugin page
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the shortest script or command that reproduces the problem.
+      placeholder: |
+        1. Open the panel
+        2. Attach demo.ps1 containing ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or a screenshot
+      description: Paste the Host console output or attach a screenshot. Redact secrets.
+      render: text
+    validations:
+      required: false

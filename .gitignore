@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+prototype/node_modules/
+
+# Build and packaging output
+dist/
+*.tgz
+
+# Local plugin-host caches
+.plugin-market/
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# DSH local state
+.dsh/

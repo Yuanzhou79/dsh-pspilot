@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PowerShell 实时运行",
+    "description": "装在 Harness 里的 PowerShell 控制台：从左侧栏 >_ 图标接入 .ps1，实时看 stdout/stderr、运行时间线、逐段到达记录与真实退出码；第二个标签显示 Agent 活动，第三个保留一个持久 Windows PowerShell 5.1 终端。只观察显式接入的任务，输出只在内存，不写磁盘。",
+    "detail": "docs/DETAIL.md"
+  }
+}

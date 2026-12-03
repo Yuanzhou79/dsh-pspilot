@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PowerShell live runs",
+    "description": "A PowerShell console inside Harness: attach a .ps1 from the >_ sidebar icon and watch stdout/stderr, a run timeline, per-chunk arrivals and the real exit code. A second tab shows Agent activity; a third keeps a persistent PowerShell 5.1 terminal. Output stays in memory.",
+    "detail": "docs/DETAIL.md"
+  }
+}

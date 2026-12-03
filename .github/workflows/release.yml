@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Verify and publish the GitHub release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify
+        run: |
+          npm run check
+          npm run verify
+          npm test
+      - name: Pack
+        run: npm pack
+      - name: Upload the release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dsh-pspilot-*.tgz
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+
+      # Publishing to npm is opt-in. To enable it:
+      #   1. add an NPM_TOKEN repository secret with a granular publish token,
+      #   2. grant `id-token: write` to this workflow for provenance,
+      #   3. uncomment the step below.
+      #
+      # - name: Publish to npm
+      #   run: npm publish --provenance --access public
+      #   env:
+      #     NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

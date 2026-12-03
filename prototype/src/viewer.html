@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSPilot · PowerShell 实时运行查看器</title>
+<style nonce="__CSP_NONCE__">
+  :root {
+    color-scheme: dark;
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --blue: #58a6ff;
+    --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    padding: 12px 20px;
+    background: rgba(13, 17, 23, 0.96);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(4px);
+  }
+  .brand { font-weight: 650; letter-spacing: 0.2px; }
+  .brand small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .spacer { flex: 1 1 auto; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .pill.connected { color: var(--green); border-color: rgba(63, 185, 80, 0.4); }
+  .pill.connected::before { background: var(--green); }
+  .pill.disconnected { color: var(--red); border-color: rgba(248, 81, 73, 0.4); }
+  .pill.disconnected::before { background: var(--red); }
+  .pill.connecting { color: var(--yellow); border-color: rgba(210, 153, 34, 0.4); }
+  .pill.connecting::before { background: var(--yellow); }
+  button {
+    background: #21262d;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--blue); }
+  main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+  .empty {
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty code {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-head h2 { font-size: 15px; margin: 0; font-weight: 600; word-break: break-all; }
+  .task-id {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+  .badge {
+    margin-left: auto;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .badge.running { color: var(--blue); border-color: rgba(88, 166, 255, 0.45); }
+  .badge.ok { color: var(--green); border-color: rgba(63, 185, 80, 0.45); }
+  .badge.failed { color: var(--red); border-color: rgba(248, 81, 73, 0.45); }
+  .badge.warn { color: var(--yellow); border-color: rgba(210, 153, 34, 0.45); }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    padding: 8px 16px;
+    color: var(--muted);
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .meta b { color: var(--text); font-weight: 500; }
+  .banner {
+    margin: 10px 16px 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    border: 1px solid rgba(210, 153, 34, 0.45);
+    background: rgba(210, 153, 34, 0.1);
+    color: var(--yellow);
+  }
+  .banner.error {
+    border-color: rgba(248, 81, 73, 0.45);
+    background: rgba(248, 81, 73, 0.1);
+    color: var(--red);
+  }
+  .stream { border-top: 1px solid var(--border); }
+  .stream:first-of-type { border-top: none; }
+  .stream-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .stream-head .dot { width: 8px; height: 8px; border-radius: 50%; background: #2ea043; }
+  .stream-head.stderr .dot { background: var(--red); }
+  .stream-head .stream-note { text-transform: none; letter-spacing: 0; }
+  pre.log {
+    margin: 0;
+    padding: 12px 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    tab-size: 4;
+    max-height: 46vh;
+    overflow: auto;
+    background: #0b0f14;
+  }
+  pre.log:empty { display: none; }
+  pre.log .chunk.out { color: var(--text); }
+  pre.log .chunk.err { color: #ffa198; }
+  .stream.hidden { display: none; }
+  footer {
+    color: var(--muted);
+    font-size: 12px;
+    padding: 4px 20px 28px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  footer code { font-family: var(--mono); }
+  .fatal {
+    margin: 40px auto;
+    max-width: 720px;
+    padding: 24px;
+    border: 1px solid rgba(248, 81, 73, 0.45);
+    border-radius: 10px;
+    background: rgba(248, 81, 73, 0.08);
+  }
+  .fatal h1 { font-size: 17px; margin: 0 0 8px; }
+  .fatal p { color: var(--muted); margin: 6px 0; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">PSPilot · PowerShell 实时运行查看器<small>主动接入模式 · 仅本机</small></div>
+  <div class="spacer"></div>
+  <span class="pill connecting" id="conn">连接中…</span>
+  <button id="disconnect" type="button">断开观看（不终止任务）</button>
+</header>
+<main id="main">
+  <div class="empty" id="empty">
+    还没有接入任何任务。
+    <div><code>node src/cli.mjs run scripts/demo-realtime.ps1 --open</code></div>
+  </div>
+  <div id="tasks"></div>
+</main>
+<footer>
+  输出按不可信纯文本渲染（textContent），不执行其中的任何 HTML/脚本。只保留有界内存缓存，不写磁盘。
+  关闭本页或点击“断开观看”不会终止任务。查看器只显示你主动接入的任务，不监听宿主原生终端。
+</footer>
+<script nonce="__CSP_NONCE__">
+(() => {
+  'use strict';
+
+  const params = new URLSearchParams(location.search);
+  const token = params.get('token') || '';
+  const taskNodes = new Map();
+  let eventSource = null;
+  let manuallyDisconnected = false;
+  let connected = false;
+
+  const $conn = document.getElementById('conn');
+  const $tasks = document.getElementById('tasks');
+  const $empty = document.getElementById('empty');
+  const $disconnect = document.getElementById('disconnect');
+  const MAX_RENDER_CHARS = 300000;
+  const PAGE_TRIM_TEXT = '页面仅保留最近约 300 KB 输出；更早内容已从本页移除。服务端仍有独立的有界缓存。';
+
+  function setConnection(kind, text) {
+    $conn.className = 'pill ' + kind;
+    $conn.textContent = text;
+  }
+
+  function fmtTime(ms) {
+    if (!ms) return '未知';
+    const d = new Date(ms);
+    const pad = (n, w = 2) => String(n).padStart(w, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
+      `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
+  }
+
+  function fmtBytes(n) {
+    if (!Number.isFinite(n) || n <= 0) return '0 B';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KiB';
+    return (n / 1024 / 1024).toFixed(1) + ' MiB';
+  }
+
+  function statusView(task) {
+    if (task.status === 'running') {
+      if (!connected) return { text: '连接已断开 · 任务状态未知', cls: 'warn' };
+      return { text: '运行中', cls: 'running' };
+    }
+    if (task.status === 'exited') {
+      if (task.exitKnown) {
+        return {
+          text: '已结束 · 退出码 ' + task.exitCode,
+          cls: task.exitCode === 0 ? 'ok' : 'failed',
+        };
+      }
+      return { text: '已结束 · 退出码未知', cls: 'warn' };
+    }
+    return { text: '退出状态未知', cls: 'warn' };
+  }
+
+  function buildCard(task) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.dataset.taskId = task.id;
+
+    const head = document.createElement('div');
+    head.className = 'card-head';
+    const h2 = document.createElement('h2');
+    h2.textContent = task.label;
+    const id = document.createElement('span');
+    id.className = 'task-id';
+    id.textContent = task.id;
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    head.append(h2, id, badge);
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.append(
+      metaItem('启动', 'started'),
+      metaItem('PID', 'pid'),
+      metaItem('脚本', 'script'),
+      metaItem('输出编码', 'encoding'),
+    );
+
+    const banners = document.createElement('div');
+    banners.className = 'banners';
+
+    const stdout = streamSection('stdout', '标准输出');
+    const stderr = streamSection('stderr', '标准错误');
+
+    card.append(head, meta, banners, stdout.section, stderr.section);
+    return {
+      card, h2, badge, meta, banners, stdout, stderr,
+      task: null,
+      render: {
+        stdout: { chars: 0, trimmed: false },
+        stderr: { chars: 0, trimmed: false },
+      },
+      connBanner: null,
+    };
+  }
+
+  function metaItem(labelText, key) {
+    const span = document.createElement('span');
+    span.dataset.meta = key;
+    const label = document.createElement('span');
+    label.textContent = labelText + '：';
+    const value = document.createElement('b');
+    span.append(label, value);
+    return span;
+  }
+
+  function streamSection(streamName, labelText) {
+    const section = document.createElement('section');
+    section.className = 'stream hidden';
+    section.dataset.stream = streamName;
+    const head = document.createElement('div');
+    head.className = 'stream-head ' + streamName;
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    const label = document.createElement('span');
+    label.textContent = labelText + ' / ' + streamName;
+    head.append(dot, label);
+    const pre = document.createElement('pre');
+    pre.className = 'log';
+    pre.dataset.stream = streamName;
+    section.append(head, pre);
+    return { section, pre };
+  }
+
+  function setMeta(node, task) {
+    const started = node.card.querySelector('[data-meta="started"] b');
+    const pid = node.card.querySelector('[data-meta="pid"] b');
+    const script = node.card.querySelector('[data-meta="script"] b');
+    const encoding = node.card.querySelector('[data-meta="encoding"] b');
+    started.textContent = fmtTime(task.startedAtMs);
+    pid.textContent = task.pid == null ? '未知' : String(task.pid);
+    script.textContent = task.scriptName || '未知';
+    encoding.textContent = task.encoding || '未知';
+  }
+
+  function updateBadge(node) {
+    const view = statusView(node.task);
+    node.badge.className = 'badge ' + view.cls;
+    node.badge.textContent = view.text;
+  }
+
+  function ensureTaskCard(task) {
+    let node = taskNodes.get(task.id);
+    if (!node) {
+      node = buildCard(task);
+      taskNodes.set(task.id, node);
+      $tasks.append(node.card);
+    }
+    node.task = { ...node.task, ...task };
+    node.h2.textContent = node.task.label;
+    setMeta(node, node.task);
+    updateBadge(node);
+    return node;
+  }
+
+  function ensureStreamVisible(node, streamName, hasContent) {
+    const stream = streamName === 'stdout' ? node.stdout : node.stderr;
+    if (hasContent) stream.section.classList.remove('hidden');
+  }
+
+  function isNearBottom(pre) {
+    return pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40;
+  }
+
+  function ensurePageTrimBanner(node, streamName) {
+    let banner = node.banners.querySelector(`[data-page-trim="${streamName}"]`);
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.className = 'banner';
+      banner.dataset.pageTrim = streamName;
+      banner.textContent = PAGE_TRIM_TEXT;
+      node.banners.append(banner);
+    }
+  }
+
+  function trimPre(node, streamName, pre, state) {
+    let changed = false;
+    while (state.chars > MAX_RENDER_CHARS && pre.firstChild) {
+      state.chars -= pre.firstChild.textContent.length;
+      pre.removeChild(pre.firstChild);
+      changed = true;
+    }
+    if (changed) {
+      state.trimmed = true;
+      ensurePageTrimBanner(node, streamName);
+    }
+  }
+
+  function appendChunk(taskId, streamName, text) {
+    const node = taskNodes.get(taskId);
+    if (!node) return;
+    const stream = streamName === 'stdout' ? node.stdout : node.stderr;
+    const pre = stream.pre;
+    const state = node.render[streamName];
+    const stick = isNearBottom(pre);
+    const span = document.createElement('span');
+    span.className = 'chunk ' + (streamName === 'stdout' ? 'out' : 'err');
+    span.textContent = text;
+    pre.append(span);
+    state.chars += text.length;
+    trimPre(node, streamName, pre, state);
+    ensureStreamVisible(node, streamName, true);
+    if (stick) pre.scrollTop = pre.scrollHeight;
+  }
+
+  function renderTruncation(node, streamName, info) {
+    if (!info || !info.truncated) return;
+    let banner = node.banners.querySelector(`[data-truncate="${streamName}"]`);
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.className = 'banner';
+      banner.dataset.truncate = streamName;
+      node.banners.append(banner);
+    }
+    banner.textContent = '早期输出已截断 · ' + streamName + '：有界缓存上限 ' +
+      fmtBytes(info.maxBytes) + '，已丢弃 ' + info.droppedChunks + ' 段 / ' +
+      fmtBytes(info.droppedBytes) + '。更早的内容已无法恢复。';
+  }
+
+  function renderChunkInfoFromSnapshot(task, node) {
+    for (const streamName of ['stdout', 'stderr']) {
+      const info = task[streamName];
+      if (!info) continue;
+      const stream = streamName === 'stdout' ? node.stdout : node.stderr;
+      const state = node.render[streamName];
+      state.chars = 0;
+      state.trimmed = false;
+      if (info.text) {
+        stream.pre.textContent = '';
+        const span = document.createElement('span');
+        span.className = 'chunk ' + (streamName === 'stdout' ? 'out' : 'err');
+        span.textContent = info.text;
+        stream.pre.append(span);
+        state.chars = info.text.length;
+        trimPre(node, streamName, stream.pre, state);
+        stream.section.classList.remove('hidden');
+        stream.pre.scrollTop = stream.pre.scrollHeight;
+      }
+      renderTruncation(node, streamName, info);
+    }
+  }
+
+  function setConnectionBanner(node, text) {
+    if (!node.connBanner) {
+      node.connBanner = document.createElement('div');
+      node.connBanner.className = 'banner error';
+      node.banners.append(node.connBanner);
+    }
+    node.connBanner.textContent = text;
+  }
+
+  function clearConnectionBanner(node) {
+    if (node.connBanner) {
+      node.connBanner.remove();
+      node.connBanner = null;
+    }
+  }
+
+  function applySnapshot(snapshot) {
+    const seen = new Set();
+    for (const task of snapshot.tasks || []) {
+      seen.add(task.id);
+      const node = ensureTaskCard(task);
+      node.banners.textContent = '';
+      node.connBanner = null;
+      node.stdout.pre.textContent = '';
+      node.stderr.pre.textContent = '';
+      node.stdout.section.classList.add('hidden');
+      node.stderr.section.classList.add('hidden');
+      node.render.stdout = { chars: 0, trimmed: false };
+      node.render.stderr = { chars: 0, trimmed: false };
+      renderChunkInfoFromSnapshot(task, node);
+    }
+    for (const [taskId, node] of taskNodes) {
+      if (!seen.has(taskId)) {
+        node.card.remove();
+        taskNodes.delete(taskId);
+      }
+    }
+    $empty.style.display = (snapshot.tasks || []).length ? 'none' : '';
+  }
+
+  function showFatal(message, hint) {
+    const box = document.createElement('div');
+    box.className = 'fatal';
+    const h1 = document.createElement('h1');
+    h1.textContent = message;
+    box.append(h1);
+    if (hint) {
+      const p = document.createElement('p');
+      p.textContent = hint;
+      box.append(p);
+    }
+    $tasks.append(box);
+  }
+
+  function connect() {
+    if (!token) {
+      setConnection('disconnected', '缺少访问令牌');
+      showFatal('缺少访问令牌', '请使用终端里打印的带 token 的链接打开本页。');
+      return;
+    }
+    if (eventSource) eventSource.close();
+    manuallyDisconnected = false;
+    setConnection('connecting', '连接中…');
+    const url = '/api/events?token=' + encodeURIComponent(token);
+    eventSource = new EventSource(url);
+
+    eventSource.onopen = () => {
+      connected = true;
+      setConnection('connected', '已连接 · 实时');
+      for (const node of taskNodes.values()) {
+        clearConnectionBanner(node);
+        updateBadge(node);
+      }
+    };
+
+    eventSource.onerror = () => {
+      connected = false;
+      setConnection('disconnected', '连接已断开 · 任务退出状态未知');
+      for (const node of taskNodes.values()) {
+        updateBadge(node);
+        setConnectionBanner(
+          node,
+          '与查看服务的连接已断开：下方任务的退出状态未知。页面会自动重试连接，连接恢复后以服务器状态为准。',
+        );
+      }
+    };
+
+    eventSource.addEventListener('snapshot', (msg) => {
+      connected = true;
+      setConnection('connected', '已连接 · 实时');
+      applySnapshot(JSON.parse(msg.data));
+    });
+
+    eventSource.addEventListener('task', (msg) => {
+      const { task } = JSON.parse(msg.data);
+      ensureTaskCard(task);
+      $empty.style.display = 'none';
+    });
+
+    eventSource.addEventListener('task-meta', (msg) => {
+      const { task } = JSON.parse(msg.data);
+      const node = taskNodes.get(task.id);
+      if (node) {
+        node.task = { ...node.task, ...task };
+        setMeta(node, node.task);
+      }
+    });
+
+    eventSource.addEventListener('chunk', (msg) => {
+      const event = JSON.parse(msg.data);
+      appendChunk(event.taskId, event.stream, event.text);
+    });
+
+    eventSource.addEventListener('truncated', (msg) => {
+      const event = JSON.parse(msg.data);
+      const node = taskNodes.get(event.taskId);
+      if (!node) return;
+      renderTruncation(node, event.stream, {
+        truncated: true,
+        maxBytes: node.task && node.task[event.stream] ? node.task[event.stream].maxBytes : 0,
+        droppedBytes: event.droppedBytes,
+        droppedChunks: event.droppedChunks,
+      });
+    });
+
+    eventSource.addEventListener('exit', (msg) => {
+      const event = JSON.parse(msg.data);
+      const node = taskNodes.get(event.taskId);
+      if (!node) return;
+      node.task = {
+        ...node.task,
+        status: 'exited',
+        exitCode: event.exitCode,
+        exitKnown: event.exitKnown,
+      };
+      updateBadge(node);
+    });
+
+    eventSource.addEventListener('status', (msg) => {
+      const event = JSON.parse(msg.data);
+      const node = taskNodes.get(event.taskId);
+      if (!node) return;
+      node.task = { ...node.task, status: event.status, error: event.error };
+      updateBadge(node);
+      if (event.error) {
+        const banner = document.createElement('div');
+        banner.className = 'banner error';
+        banner.textContent = event.error;
+        node.banners.append(banner);
+      }
+    });
+  }
+
+  $disconnect.addEventListener('click', () => {
+    manuallyDisconnected = true;
+    connected = false;
+    if (eventSource) eventSource.close();
+    eventSource = null;
+    setConnection('disconnected', '已手动断开 · 任务仍在运行');
+    for (const node of taskNodes.values()) {
+      updateBadge(node);
+      setConnectionBanner(node, '你已手动断开观看；任务不会被终止，但退出状态未知。刷新页面可重新接入。');
+    }
+  });
+
+  window.addEventListener('beforeunload', () => {
+    if (eventSource) eventSource.close();
+  });
+
+  connect();
+})();
+</script>
+</body>
+</html>

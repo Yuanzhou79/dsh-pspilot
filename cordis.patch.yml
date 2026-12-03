@@ -1,0 +1,5 @@
+# dsh-pspilot bundle patch: inserts the host row that registers the routes and
+# agent tools. The client half is declared by package.json's dsh.client block.
+- insert:
+    - id: pspilot
+      name: 'dsh-pspilot'

@@ -1,0 +1,14 @@
+{
+  "script": "scripts/demo-encoding.ps1",
+  "ps7": {
+    "exitCode": 0,
+    "stdoutDecodedGbk": "中文：实时输出正常\r\n\r\n<b>这不是 HTML，是纯文本</b>\r\n单引号 'x' 双引号 \"y\" 方括号 [abc] 反斜杠 C:\\temp\\new\r\n特殊符号 < > & | ; % # @ !\r\n<script>alert('x')</script>\r\n",
+    "stderrDecodedGbk": ""
+  },
+  "ps51": {
+    "exitCode": 0,
+    "stdoutDecodedGbk": "\r\n<b>杩欎笉鏄?HTML锛屾槸绾枃鏈?/b>\r\n鍗曞紩鍙?'x' 鍙屽紩鍙?\"y\" 鏂规嫭鍙?[abc] 鍙嶆枩鏉?C:\\temp\\new\r\n鐗规畩绗﹀彿 < > & | ; % # @ !\r\n<script>alert('x')</script>\r\n",
+    "stderrDecodedGbk": "",
+    "info": "edition=Desktop\r\nversion=5.1.26100.9818\r\nencoding=gb2312\r\n"
+  }
+}
