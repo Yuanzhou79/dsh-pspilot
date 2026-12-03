@@ -3,7 +3,7 @@
 **A PowerShell console inside [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).** Attach a `.ps1` script, watch stdout and stderr arrive, read the real exit code, see what the Agent is running, and keep one persistent Windows PowerShell 5.1 terminal beside it.
 
 [![npm](https://img.shields.io/npm/v/dsh-pspilot)](https://www.npmjs.com/package/dsh-pspilot)
-[![CI](https://github.com/YuanZhou1-user/dsh-pspilot/actions/workflows/ci.yml/badge.svg)](https://github.com/YuanZhou1-user/dsh-pspilot/actions/workflows/ci.yml)
+[![CI](https://github.com/Yuanzhou79/dsh-pspilot/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuanzhou79/dsh-pspilot/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3--alpha.2-111)](package.json)
 
@@ -38,10 +38,10 @@ Or, in DSH Desktop: **Plugins → Add plugin → `dsh-pspilot`**.
 ### From GitHub
 
 ```bash
-dsh plugin --profile <profile> add github:YuanZhou1-user/dsh-pspilot
+dsh plugin --profile <profile> add github:Yuanzhou79/dsh-pspilot
 ```
 
-The package lives at the repository root, so the `github:` spec installs it directly. Pin a tag for reproducibility: `github:YuanZhou1-user/dsh-pspilot#v0.3.0`.
+The package lives at the repository root, so the `github:` spec installs it directly. Pin a tag for reproducibility: `github:Yuanzhou79/dsh-pspilot#v0.3.0`.
 
 ### From a local checkout
 
@@ -79,7 +79,7 @@ Closing the panel, switching sessions or losing the page connection never kills 
 | Path | Command | Notes |
 | --- | --- | --- |
 | npm | `dsh plugin add dsh-pspilot` | Requires the package to be published; recommended once 0.3.x is on npm. |
-| GitHub | `dsh plugin add github:YuanZhou1-user/dsh-pspilot#v0.3.0` | Pin a tag or commit for a stable install. |
+| GitHub | `dsh plugin add github:Yuanzhou79/dsh-pspilot#v0.3.0` | Pin a tag or commit for a stable install. |
 | Local link | `dsh plugin add link:<path>` | Development workflow; source changes need a recompose and a page refresh. |
 | Desktop UI | **Plugins → Add plugin** | Desktop profiles are managed by the app; prefer this over hand-editing the profile. |
 
@@ -135,4 +135,4 @@ This is an unofficial community plugin, not affiliated with or endorsed by DeepS
 
 ## License
 
-[MIT](LICENSE) © 2026 YuanZhou1-user
+[MIT](LICENSE) © 2026 Yuanzhou79

@@ -11,12 +11,12 @@ import { createViewerServer } from '../src/server.mjs'
 import { openEventStream, sleep, waitUntil } from '../test-support/helpers.mjs'
 
 const TOKEN = 'acceptance-token-0123456789abcdef'
-const CJK_LABELS = new Set(['gbk', 'gb18030', 'big5', 'shift_jis', 'euc-kr', 'utf-8'])
+// Code pages that can represent Chinese in the child's redirected output. A
+// label check is not enough: an unsupported console encoding falls back to
+// utf-8 in the probe while the writer still uses the original code page.
+const CJK_CODEPAGES = new Set([65001, 936, 54936, 950, 932, 949])
 const encodingInfo = await detectChildEncoding()
-// These scenarios assert Chinese markers. A Windows console code page such as
-// 437 or 1252 replaces the characters before the child writes them, so the
-// suite is skipped there rather than reported as a viewer failure.
-const cjkSkip = CJK_LABELS.has(encodingInfo.label)
+const cjkSkip = CJK_CODEPAGES.has(encodingInfo.codePage)
   ? false
   : `host code page ${encodingInfo.codePage} (${encodingInfo.webName}) cannot represent Chinese; run this suite on a CJK or UTF-8 host`
 

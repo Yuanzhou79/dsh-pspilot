@@ -133,10 +133,11 @@ test('runner reports the real exit code and decodes host-supported text', async 
       'utf8',
     )
     const encoding = await detectChildEncoding()
-    // A Windows console code page such as 437 or 1252 cannot represent Chinese,
-    // so the writer replaces it before the plugin ever sees bytes. The exit code
-    // path is still exercised on such hosts; the decoding assertions are not.
-    const cjkCapable = ['gbk', 'gb18030', 'big5', 'shift_jis', 'euc-kr', 'utf-8'].includes(encoding.label)
+    // A Windows console code page that cannot represent Chinese replaces the
+    // characters before the plugin ever sees bytes, so the assertion is only
+    // meaningful on a CJK or UTF-8 host. On such a host a missing Chinese line
+    // is a real decoding failure and still fails the test.
+    const hostCjk = [65001, 936, 54936, 950, 932, 949].includes(encoding.codePage)
     const store = new RunStore()
     store.setEncoding(encoding)
     const runner = createRunner({ store })
@@ -163,13 +164,15 @@ test('runner reports the real exit code and decodes host-supported text', async 
     assert.ok(stdout.includes('\r\n\r\n'), '空行应保留')
     assert.ok(stdout.includes('<b>纯文本</b>'))
     assert.equal(finished.streams.stderr.text(), '')
-    if (cjkCapable) {
-      assert.ok(stdout.includes('中文输出正常'), `unexpected stdout: ${JSON.stringify(stdout)}`)
-    } else {
-      t.diagnostic(
-        `host code page ${encoding.codePage} (${encoding.webName}) cannot represent Chinese; ` +
-        'checked the ASCII and exit-code paths only',
-      )
+    if (!stdout.includes('中文输出正常')) {
+      if (hostCjk) {
+        assert.fail(`host code page ${encoding.codePage} can represent Chinese but the output was ${JSON.stringify(stdout)}`)
+      } else {
+        t.diagnostic(
+          `host code page ${encoding.codePage} (${encoding.webName}) cannot represent Chinese; ` +
+          'checked the ASCII and exit-code paths only',
+        )
+      }
     }
   } finally {
     rmSync(directory, { recursive: true, force: true })

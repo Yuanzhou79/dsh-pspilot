@@ -3,7 +3,7 @@
 **装在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 里的 PowerShell 控制台。** 接入一个 `.ps1`，实时看 stdout/stderr 到达、读真实退出码、看 Agent 正在跑什么，并保留一个持久 PowerShell 5.1 终端。
 
 [![npm](https://img.shields.io/npm/v/dsh-pspilot)](https://www.npmjs.com/package/dsh-pspilot)
-[![CI](https://github.com/YuanZhou1-user/dsh-pspilot/actions/workflows/ci.yml/badge.svg)](https://github.com/YuanZhou1-user/dsh-pspilot/actions/workflows/ci.yml)
+[![CI](https://github.com/Yuanzhou79/dsh-pspilot/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuanzhou79/dsh-pspilot/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3--alpha.2-111)](package.json)
 
@@ -38,10 +38,10 @@ dsh plugin --profile <profile> add dsh-pspilot
 ### 从 GitHub
 
 ```bash
-dsh plugin --profile <profile> add github:YuanZhou1-user/dsh-pspilot
+dsh plugin --profile <profile> add github:Yuanzhou79/dsh-pspilot
 ```
 
-仓库根就是包，所以 `github:` 规格可直接安装。需要可复现时锁 tag：`github:YuanZhou1-user/dsh-pspilot#v0.3.0`。
+仓库根就是包，所以 `github:` 规格可直接安装。需要可复现时锁 tag：`github:Yuanzhou79/dsh-pspilot#v0.3.0`。
 
 ### 从本地目录
 
@@ -79,7 +79,7 @@ dsh plugin --profile <profile> add link:/absolute/path/to/dsh-pspilot
 | 方式 | 命令 | 说明 |
 | --- | --- | --- |
 | npm | `dsh plugin add dsh-pspilot` | 需要包已发布；0.3.x 上架 npm 后推荐。 |
-| GitHub | `dsh plugin add github:YuanZhou1-user/dsh-pspilot#v0.3.0` | 锁 tag 或 commit 最稳。 |
+| GitHub | `dsh plugin add github:Yuanzhou79/dsh-pspilot#v0.3.0` | 锁 tag 或 commit 最稳。 |
 | 本地链接 | `dsh plugin add link:<path>` | 开发流程；改源码需要重组 + 刷新页面。 |
 | Desktop 界面 | **插件 → 添加插件** | Desktop profile 由应用管理，优先走这里而不是手改 profile。 |
 
@@ -135,4 +135,4 @@ npm run pack:check     # npm pack 试运行，确认发布文件清单
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 YuanZhou1-user
+[MIT](LICENSE) © 2026 Yuanzhou79

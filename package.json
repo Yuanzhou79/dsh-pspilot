@@ -4,13 +4,13 @@
   "description": "Live PowerShell runs, streaming stdout/stderr and a persistent PowerShell 5.1 terminal inside DeepSeek Harness.",
   "type": "module",
   "license": "MIT",
-  "author": "YuanZhou1-user",
-  "homepage": "https://github.com/YuanZhou1-user/dsh-pspilot#readme",
+  "author": "Yuanzhou79",
+  "homepage": "https://github.com/Yuanzhou79/dsh-pspilot#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YuanZhou1-user/dsh-pspilot.git"
+    "url": "git+https://github.com/Yuanzhou79/dsh-pspilot.git"
   },
-  "bugs": "https://github.com/YuanZhou1-user/dsh-pspilot/issues",
+  "bugs": "https://github.com/Yuanzhou79/dsh-pspilot/issues",
   "keywords": [
     "deepseek",
     "deepseek-harness",

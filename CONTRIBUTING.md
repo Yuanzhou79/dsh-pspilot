@@ -9,7 +9,7 @@ Thanks for taking a look. This plugin is intentionally small: no runtime depende
 - DeepSeek Harness `0.2.3-alpha.2` (the declared `engines.dsh` range is `^0.2.3-alpha.2`).
 
 ```bash
-git clone https://github.com/YuanZhou1-user/dsh-pspilot.git
+git clone https://github.com/Yuanzhou79/dsh-pspilot.git
 cd dsh-pspilot
 npm run check           # node --check for every runtime module
 npm test                # engine tests, 10 cases
