@@ -43,6 +43,14 @@ dsh plugin --profile <profile> add github:Yuanzhou79/dsh-pspilot
 
 仓库根就是包，所以 `github:` 规格可直接安装。需要可复现时锁 tag：`github:Yuanzhou79/dsh-pspilot#v0.3.0`。
 
+### 从 Release tarball
+
+```bash
+dsh plugin --profile <profile> add https://github.com/Yuanzhou79/dsh-pspilot/releases/download/v0.3.0/dsh-pspilot-0.3.0.tgz
+```
+
+每次 GitHub Release 都会附带该 tarball，因此在 npm 发布之前也可以直接安装。
+
 ### 从本地目录
 
 ```bash
@@ -80,6 +88,7 @@ dsh plugin --profile <profile> add link:/absolute/path/to/dsh-pspilot
 | --- | --- | --- |
 | npm | `dsh plugin add dsh-pspilot` | 需要包已发布；0.3.x 上架 npm 后推荐。 |
 | GitHub | `dsh plugin add github:Yuanzhou79/dsh-pspilot#v0.3.0` | 锁 tag 或 commit 最稳。 |
+| Release tarball | [v0.3.0 附件](https://github.com/Yuanzhou79/dsh-pspilot/releases/download/v0.3.0/dsh-pspilot-0.3.0.tgz) | npm 发布前即可安装。 |
 | 本地链接 | `dsh plugin add link:<path>` | 开发流程；改源码需要重组 + 刷新页面。 |
 | Desktop 界面 | **插件 → 添加插件** | Desktop profile 由应用管理，优先走这里而不是手改 profile。 |
 

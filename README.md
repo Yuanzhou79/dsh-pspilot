@@ -43,6 +43,14 @@ dsh plugin --profile <profile> add github:Yuanzhou79/dsh-pspilot
 
 The package lives at the repository root, so the `github:` spec installs it directly. Pin a tag for reproducibility: `github:Yuanzhou79/dsh-pspilot#v0.3.0`.
 
+### From the release tarball
+
+```bash
+dsh plugin --profile <profile> add https://github.com/Yuanzhou79/dsh-pspilot/releases/download/v0.3.0/dsh-pspilot-0.3.0.tgz
+```
+
+The tarball is attached to every GitHub Release, so this path works without an npm publication.
+
 ### From a local checkout
 
 ```bash
@@ -80,6 +88,7 @@ Closing the panel, switching sessions or losing the page connection never kills 
 | --- | --- | --- |
 | npm | `dsh plugin add dsh-pspilot` | Requires the package to be published; recommended once 0.3.x is on npm. |
 | GitHub | `dsh plugin add github:Yuanzhou79/dsh-pspilot#v0.3.0` | Pin a tag or commit for a stable install. |
+| Release tarball | [v0.3.0 asset](https://github.com/Yuanzhou79/dsh-pspilot/releases/download/v0.3.0/dsh-pspilot-0.3.0.tgz) | Installable now, before the npm package exists. |
 | Local link | `dsh plugin add link:<path>` | Development workflow; source changes need a recompose and a page refresh. |
 | Desktop UI | **Plugins → Add plugin** | Desktop profiles are managed by the app; prefer this over hand-editing the profile. |
 
